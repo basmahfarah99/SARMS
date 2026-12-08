@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SARMS{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home') }}">
+    <span class="brand-badge">UOH</span>
+    <span class="brand-copy"><strong>University of Hail</strong><small>Smart Attendance & Risk Monitoring System</small></span>
+  </a>
+  {% if session.get('user_id') %}
+  <div class="top-actions">
+    {% if session.get('role') == 'student' %}
+    <a class="icon-link" href="{{ url_for('student_notifications') }}" aria-label="Notifications">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+      {% if notification_count > 0 %}<span class="badge-count">{{ notification_count }}</span>{% endif %}
+    </a>
+    {% endif %}
+    <div class="user-chip">
+      <span class="avatar"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14Z"/></svg></span>
+      <span><strong>{{ session.get('name') }}</strong><small>{{ session.get('role')|title }}</small></span>
+    </div>
+  </div>
+  {% endif %}
+</header>
+{% if session.get('user_id') %}
+<nav class="nav">
+  {% if session.get('role') == 'teacher' %}
+  <a href="{{ url_for('teacher_dashboard') }}">Dashboard</a><a href="{{ url_for('teacher_reports') }}">Reports</a>
+  {% elif session.get('role') == 'student' %}
+  <a href="{{ url_for('student_dashboard') }}">My Attendance</a><a href="{{ url_for('student_notifications') }}">Notifications</a>
+  {% elif session.get('role') == 'admin' %}
+  <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+  {% endif %}
+  <a class="logout" href="{{ url_for('logout') }}">Logout</a>
+</nav>
+{% endif %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}<div class="flash-wrap">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+<main class="page">{% block content %}{% endblock %}</main>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
