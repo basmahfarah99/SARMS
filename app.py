@@ -71,8 +71,19 @@ OUTLOOK_CACHE_FILE = Path(
 
 
 def get_db():
+  from urllib.parse import urlparse, unquote
 
-    return mysql.connector.connect(
+  database_url = os.getenv("DATABASE_URL")
+  if database_url:
+      url = urlparse(database_url)
+      return mysql.connector.connect(
+          host=url.hostname,
+          port=url.port or 3306,
+          user=unquote(url.username or ""),
+          password=unquote(url.password or ""),
+          database=unquote(url.path.lstrip("/"))
+      )
+ return mysql.connector.connect(
         host=os.getenv(
             "DB_HOST",
             "localhost"
