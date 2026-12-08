@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Instructor Dashboard{% endblock %}
+{% block content %}
+<section class="hero-card"><div><span class="eyebrow">Instructor Dashboard</span><h1>Welcome, {{ session.get('name') }}</h1><p>Manage attendance and monitor academic risk.</p></div><span class="term-pill">Term 202601</span></section>
+<section class="stats three"><article class="stat featured"><span>My Courses</span><strong>{{ courses|length }}</strong></article><article class="stat"><span>Total Enrollments</span><strong>{{ courses|sum(attribute='student_count') }}</strong></article><article class="stat"><span>Risk Alerts</span><strong>{{ risk_count }}</strong></article></section>
+<div class="section-title"><div><span class="eyebrow">Courses</span><h2>My Courses</h2></div><input id="courseSearch" class="search" placeholder="Search course"></div>
+<section class="course-grid">
+{% for c in courses %}<article class="course-card"><div class="course-top"><span class="course-code">{{ c.subject }}</span><span class="course-time">{{ c.class_time }}</span></div><h3>{{ c.course_name }}</h3><p>{{ c.course_code }} · Section {{ c.section }}</p><div class="course-meta"><span><small>CRN</small><b>{{ c.crn }}</b></span><span><small>Students</small><b>{{ c.student_count }}</b></span><span><small>Term</small><b>{{ c.term }}</b></span><span><small>Day</small><b>{{ c.weekday }}</b></span></div><a class="btn primary wide" href="{{ url_for('attendance', course_id=c.course_id) }}">Take Roll</a></article>{% endfor %}
+</section>
+{% endblock %}

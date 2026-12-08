@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance{% endblock %}
+
+{% block content %}
+
+<div id="successMessage" class="toast hidden"></div>
+
+<section class="page-head">
+    <div>
+        <a class="back" href="{{ url_for('teacher_dashboard') }}">
+            ← Courses
+        </a>
+
+        <span class="eyebrow">Attendance</span>
+
+        <h1>{{ course.course_name }}</h1>
+
+        <p>
+            {{ course.course_code }}
+            ·
+            Section {{ course.section }}
+        </p>
+    </div>
+</section>
+
+<section class="toolbar">
+
+    <button
+        class="btn soft"
+        type="button"
+        onclick="markAll('Present')"
+        {% if not schedule %}disabled{% endif %}
+    >
+        Mark All Present
+    </button>
+
+    <div class="term-pill">
+        Manual Attendance
+    </div>
+
+    {% if schedule %}
+
+    <div class="term-pill">
+        {{ weekday_name }}
+        ·
+        {{ schedule.lecture_hours }}
+        {% if schedule.lecture_hours == 1 %}
+            Hour
+        {% else %}
+            Hours
+        {% endif %}
+        ·
+        Absence = {{ schedule.absence_value }}%
+    </div>
+
+    {% else %}
+
+    <div class="term-pill">
+        No lecture scheduled for this date
+    </div>
+
+    {% endif %}
+
+    <input
+        type="date"
+        value="{{ selected_date }}"
+        onchange="location.href='?date='+this.value"
+    >
+
+</section>
+
+<div class="legend">
+
+    <span>
+        <i class="dot green"></i>
+        Present
+    </span>
+
+    <span>
+        <i class="dot red"></i>
+        Absent
+    </span>
+
+    <span>
+        <i class="dot amber"></i>
+        Late
+    </span>
+
+    <b>3 Late = 1 Absence</b>
+
+</div>
+
+<section
+    id="studentList"
+    data-course-id="{{ course.course_id }}"
+    class="roster"
+>
+
+    {% for s in students %}
+
+    <article
+        class="student-row"
+        data-student-id="{{ s.student_id }}"
+    >
+
+        <span class="avatar student">
+            <svg viewBox="0 0 24 24">
+                <path
+                    d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14Z"
+                />
+            </svg>
+        </span>
+
+        <div class="student-info">
+
+            <strong>
+                {{ s.name }}
+            </strong>
+
+            <span>
+                {{ s.name_ar }}
+            </span>
+
+            <small>
+                {{ s.university_id }}
+            </small>
+
+        </div>
+
+        <span class="risk {{ s.status_level|lower }}">
+
+            <b>
+                {{ s.absence_rate }}%
+            </b>
+
+            <small>
+                {{ s.status_level }}
+            </small>
+
+        </span>
+
+        <div class="status-buttons">
+
+            <button
+                type="button"
+                title="Present"
+                data-status="Present"
+                class="status present {% if s.status=='Present' %}active{% endif %}"
+                onclick="selectStatus(this,'Present')"
+                {% if not schedule %}disabled{% endif %}
+            >
+                ✓
+            </button>
+
+            <button
+                type="button"
+                title="Absent"
+                data-status="Absent"
+                class="status absent {% if s.status=='Absent' %}active{% endif %}"
+                onclick="selectStatus(this,'Absent')"
+                {% if not schedule %}disabled{% endif %}
+            >
+                A
+            </button>
+
+            <button
+                type="button"
+                title="Late"
+                data-status="Late"
+                class="status late {% if s.status=='Late' %}active{% endif %}"
+                onclick="selectStatus(this,'Late')"
+                {% if not schedule %}disabled{% endif %}
+            >
+                L
+            </button>
+
+        </div>
+
+    </article>
+
+    {% endfor %}
+
+</section>
+
+<div class="save-row">
+
+    <button
+        class="btn primary"
+        type="button"
+        onclick="saveAttendance('{{ selected_date }}')"
+        {% if not schedule %}disabled{% endif %}
+    >
+        Save Attendance
+    </button>
+
+</div>
+
+<script>
+async function saveAttendance(selectedDate) {
+
+    const rows = document.querySelectorAll(
+        ".student-row"
+    );
+
+    const records = [];
+
+    rows.forEach(row => {
+
+        const active = row.querySelector(
+            ".status.active"
+        );
+
+        if (active) {
+
+            records.push({
+                student_id: row.dataset.studentId,
+                status: active.dataset.status
+            });
+
+        }
+
+    });
+
+    if (records.length === 0) {
+
+        alert(
+            "Please select attendance first."
+        );
+
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch(
+            "{{ url_for('save_attendance', course_id=course.course_id) }}",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+
+                body: JSON.stringify({
+                    records: records,
+                    date: selectedDate,
+                    mode: "Manual"
+                })
+            }
+        );
+
+        const result =
+            await response.json();
+
+        const toast =
+            document.getElementById(
+                "successMessage"
+            );
+
+        toast.textContent =
+            result.message;
+
+        toast.classList.remove(
+            "hidden"
+        );
+
+        if (result.ok) {
+
+            setTimeout(() => {
+                location.reload();
+            }, 1200);
+
+        }
+
+    }
+
+    catch (error) {
+
+        alert(
+            "Unable to save attendance."
+        );
+
+    }
+
+}
+</script>
+
+{% endblock %}
