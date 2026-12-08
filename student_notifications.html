@@ -1,8 +1,0 @@
-{% extends "base.html" %}
-{% block title %}Notifications{% endblock %}
-{% block content %}
-<section class="page-head"><div><span class="eyebrow">Student Portal</span><h1>Notifications</h1><p>Attendance updates, warnings, and debarment alerts.</p></div></section>
-<section class="notice-list full">
-{% for n in notifications %}<article class="notice {{ (n.type or 'Attendance')|lower }}"><span class="notice-icon">{% if n.type in ['Warning','Debarment'] %}!{% else %}✓{% endif %}</span><div class="grow"><div class="notice-top"><strong>{{ n.course_name }}</strong><span>{{ n.type or 'Attendance' }}</span></div><p>{{ n.message }}</p><small>{{ n.course_code }} · {{ n.sent_at }}</small></div></article>{% else %}<div class="empty"><h2>You're all caught up</h2><p>No notifications right now.</p></div>{% endfor %}
-</section>
-{% endblock %}
