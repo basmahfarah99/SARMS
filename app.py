@@ -83,7 +83,7 @@ def get_db():
           password=unquote(url.password or ""),
           database=unquote(url.path.lstrip("/"))
       )
- return mysql.connector.connect(
+   return mysql.connector.connect(
         host=os.getenv(
             "DB_HOST",
             "localhost"
